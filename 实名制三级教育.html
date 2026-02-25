@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>光伏施工三级教育考试系统</title>
+    <style>
+        /* 全局样式 - 模拟小程序风格 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background-color: #f5f5f5;
+            min-height: 100vh;
+            padding-bottom: 20px;
+        }
+        .container {
+            max-width: 750px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+        /* 顶部导航 */
+        .nav {
+            background-color: #1677ff;
+            color: #fff;
+            padding: 12px 15px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+        /* 表单卡片 */
+        .card {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .form-item {
+            margin-bottom: 18px;
+        }
+        .form-item label {
+            display: block;
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .form-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .form-row input {
+            flex: 1;
+        }
+        input, select {
+            width: 100%;
+            height: 42px;
+            padding: 0 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        button {
+            background-color: #1677ff;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            height: 44px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #0f62d9;
+        }
+        .btn-small {
+            height: 36px;
+            font-size: 14px;
+            padding: 0 15px;
+            flex-shrink: 0;
+        }
+        .btn-success {
+            background-color: #52c41a;
+        }
+        .btn-success:hover {
+            background-color: #43a817;
+        }
+        .btn-warning {
+            background-color: #faad14;
+        }
+        .btn-warning:hover {
+            background-color: #e09b12;
+        }
+
+        /* 考试页面样式 */
+        #exam-page {
+            display: none;
+        }
+        #result-page {
+            display: none;
+        }
+        #wrong-exam-page {
+            display: none;
+        }
+        .timer {
+            text-align: center;
+            font-size: 16px;
+            color: #f5222d;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        .question {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .question-title {
+            font-size: 15px;
+            color: #333;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        .option {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        .option input {
+            width: 18px;
+            height: 18px;
+            margin-right: 8px;
+        }
+        .option label {
+            margin: 0;
+            cursor: pointer;
+        }
+        .textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            font-size: 14px;
+            resize: vertical;
+        }
+        .result-info {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .score {
+            font-size: 24px;
+            color: #1677ff;
+            margin-bottom: 10px;
+        }
+        .pass-status {
+            font-size: 18px;
+            font-weight: 500;
+        }
+        .pass {
+            color: #52c41a;
+        }
+        .fail {
+            color: #f5222d;
+        }
+        .info-item {
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 信息填写页面 -->
+    <div class="nav">光伏施工三级教育考试</div>
+    <div class="container" id="info-page">
+        <div class="card">
+            <div class="form-item">
+                <label>工人姓名</label>
+                <div class="form-row">
+                    <input type="text" id="worker-name" placeholder="请输入姓名">
+                    <button class="btn-small" onclick="bindWorkerInfo()">查询并绑定</button>
+                </div>
+            </div>
+            <div class="form-item">
+                <label>所属班组</label>
+                <input type="text" id="worker-team" placeholder="请输入班组（如：光伏安装一班）">
+            </div>
+            <div class="form-item">
+                <label>工种</label>
+                <input type="text" id="worker-job" placeholder="请输入工种（如：电焊工、架子工）">
+            </div>
+            <div class="form-item">
+                <label>入场时间</label>
+                <input type="date" id="entry-time">
+            </div>
+            <button class="btn-success" onclick="enterExam()">三级教育考试</button>
+        </div>
+    </div>
+
+    <!-- 考试页面 -->
+    <div class="container" id="exam-page">
+        <div class="timer">剩余时间：<span id="countdown">40:00</span></div>
+        <div class="card">
+            <h3 style="margin-bottom:15px; font-size:16px; color:#333;">一、单选题（每题5分，共6题，30分）</h3>
+            
+            <div class="question">
+                <div class="question-title">1. 抹灰作业时，使用的脚手架宽度不得小于（）米</div>
+                <div class="option">
+                    <input type="radio" name="q1" id="q1-a" value="A">
+                    <label for="q1-a">A. 0.8</label>
+                </div>
+                <div class="option">
+                    <input type="radio" name="q1" id="q1-b" value="B">
+                    <label for="q1-b">B. 1.0</label>
+                </div>
+                <div class="option">
+                    <input type="radio" name="q1" id="q1-c" value="C">
+                    <label for="q1-c">C. 1.2</label>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-title">2. 电焊作业时，二次线长度不得超过（）米</div>
+                <div class="option">
+                    <input type="radio" name="q2" id="q2-a" value="A">
+                    <label for="q2-a">A. 20</label>
+                </div>
+                <div class="option">
+                    <input type="radio" name="q2" id="q2-b" value="B">
+                    <label for="q2-b">B. 30</label>
+                </div>
+                <div class="option">
+                    <input type="radio" name="q2" id="q2-c" value="C">
+                    <label for="q2-c">C. 50</label>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-title">3. 扣件式脚手架的扣件扭紧力矩应在（）N·m 之间</div>
+                <div class="option">
+                    <input type="radio" name="q3" id="q3-a" value="A">
+                    <label for="q3-a">A. 40-65</label>
+                </div>
+                <div class="option">
+                    <input type="radio" name="q3" id="q3-b" value="B">
+                    <label for="q3-b">B. 60-80</label>
+                </div>
+                <div class="option">
+                    <input type="radio" name="q3" id="q3-c" value="C">
+                    <label for="q3-c">C. 80-100</label>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-title">4. 人工挖孔桩作业时，孔下作业人员必须佩戴（）</div>
+                <div class="option">
+                    <input type="radio" name="q4" id="q4-a" value="A">
+                    <label for="q4-a">A. 安全带、防毒面具</label>
+                </div>
+                <div class="option">
+                    <input type="radio" name="q4" id="q4-b" value="B">
+                    <label for="q4-b">B. 绝缘手套</label>
+                </div>
+                <div class="option">
+                    <input type="radio" name="q4" id="q4-c" value="C">
+                    <label for="q4-c">C. 防护眼镜</label>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-title">5. 卷材防水施工时，喷枪使用前应检查（）是否完好</div>
+                <div class="option">
+                    <input type="radio" name="q5" id="q5-a" value="A">
+                    <label for="q5-a">A. 喷嘴</label>
+                </div>
+                <div class="option">
+                    <input type="radio" name="q5" id="q5-b" value="B">
+                    <label for="q5-b">B. 气管</label>
+                </div>
+                <div class="option">
+                    <input type="radio" name="q5" id="q5-c" value="C">
+                    <label for="q5-c">C. 压力表</label>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-title">6. 拆除作业时，应（）逐层拆除</div>
+                <div class="option">
+                    <input type="radio" name="q6" id="q6-a" value="A">
+                    <label for="q6-a">A. 从上至下</label>
+                </div>
+                <div class="option">
+                    <input type="radio" name="q6" id="q6-b" value="B">
+                    <label for="q6-b">B. 从下至上</label>
+                </div>
+                <div class="option">
+                    <input type="radio" name="q6" id="q6-c" value="C">
+                    <label for="q6-c">C. 随意</label>
+                </div>
+            </div>
+
+            <h3 style="margin:20px 0 15px; font-size:16px; color:#333;">二、判断题（每题4分，共10题，40分）</h3>
+            
+            <div class="question">
+                <div class="question-title">1. 班组作业前必须检查作业环境是否安全（）</div>
+                <div class="option">
+                    <input type="radio" name="q7" id="q7-a" value="√">
+                    <label for="q7-a">√</label>
+                </div>
+                <div class="option">
+                    <input type="radio" name="q7" id="q7-b" value="×">
+                    <label for="q7-b">×</label>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-title">2. 可以使用过期、失效的劳动防护用品（）</div>
+                <div class="option">
+                    <input type="radio" name="q8" id="q8-a" value="√">
+                    <label for="q8-a">√</label>
+                </div>
+                <div class="option">
+                    <input type="radio" name="q8" id="q8-b" value="×">
+                    <label for="q8-b">×</label>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-title">3. 作业中可以临时拆除安全防护设施，但作业后必须恢复（）</div>
+                <div class="option">
+                    <input type="radio" name="q9" id="q9-a" value="√">
+                    <label for="q9-a">√</label>
+                </div>
+                <div class="option">
+                    <input type="radio" name="q9" id="q9-b" value="×">
+                    <label for="q9-b">×</label>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-title">4. 班组应做好班前、班中、班后安全检查（）</div>
+                <div class="option">
+                    <input type="radio" name="q10" id="q10-a" value="√">
+                    <label for="q10-a">√</label>
+                </div>
+                <div class="option">
+                    <input type="radio" name="q10" id="q10-b" value="×">
+                    <label for="q10-b">×</label>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-title">5. 发现安全隐患后，应立即处理，无法处理的应报告（）</div>
+                <div class="option">
+                    <input type="radio" name="q11" id="q11-a" value="√">
+                    <label for="q11-a">√</label>
+                </div>
+                <div class="option">
+                    <input type="radio" name="q11" id="q11-b" value="×">
+                    <label for="q11-b">×</label>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-title">6. 可以在没有防护的外墙边缘作业（）</div>
+                <div class="option">
+                    <input type="radio" name="q12" id="q12-a" value="√">
+                    <label for="q12-a">√</label>
+                </div>
+                <div class="option">
+                    <input type="radio" name="q12" id="q12-b" value="×">
+                    <label for="q12-b">×</label>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-title">7. 班组使用的工具应定期检查、保养，确保完好（）</div>
+                <div class="option">
+                    <input type="radio" name="q13" id="q13-a" value="√">
+                    <label for="q13-a">√</label>
+                </div>
+                <div class="option">
+                    <input type="radio" name="q13" id="q13-b" value="×">
+                    <label for="q13-b">×</label>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-title">8. 多人搬运重物时，应统一指挥、步调一致（）</div>
+                <div class="option">
+                    <input type="radio" name="q14" id="q14-a" value="√">
+                    <label for="q14-a">√</label>
+                </div>
+                <div class="option">
+                    <input type="radio" name="q14" id="q14-b" value="×">
+                    <label for="q14-b">×</label>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-title">9. 作业后应切断电源、气源，清理现场，做到工完场清（）</div>
+                <div class="option">
+                    <input type="radio" name="q15" id="q15-a" value="√">
+                    <label for="q15-a">√</label>
+                </div>
+                <div class="option">
+                    <input type="radio" name="q15" id="q15-b" value="×">
+                    <label for="q15-b">×</label>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-title">10. 新进场的班组作业人员，必须经过班组级安全教育后方可上岗（）</div>
+                <div class="option">
+                    <input type="radio" name="q16" id="q16-a" value="√">
+                    <label for="q16-a">√</label>
+                </div>
+                <div class="option">
+                    <input type="radio" name="q16" id="q16-b" value="×">
+                    <label for="q16-b">×</label>
+                </div>
+            </div>
+
+            <h3 style="margin:20px 0 15px; font-size:16px; color:#333;">三、简答题（每题15分，共2题，30分）</h3>
+            
+            <div class="question">
+                <div class="question-title">1. 结合本班组作业特点，简述如何预防高处坠落事故</div>
+                <textarea class="textarea" id="q17" placeholder="请输入答案"></textarea>
+            </div>
+
+            <div class="question">
+                <div class="question-title">2. 班组安全检查的主要内容有哪些</div>
+                <textarea class="textarea" id="q18" placeholder="请输入答案"></textarea>
+            </div>
+
+            <button class="btn-success" onclick="submitExam()">交卷</button>
+        </div>
+    </div>
+
+    <!-- 成绩结果页面 -->
+    <div class="container" id="result-page">
+        <div class="card">
+            <div class="result-info">
+                <div class="info-item">姓名：<span id="result-name"></span></div>
+                <div class="info-item">班组：<span id="result-team"></span></div>
+                <div class="info-item">工种：<span id="result-job"></span></div>
+                <div class="score">最终得分：<span id="final-score">0</span> 分</div>
+                <div class="pass-status" id="pass-status"></div>
+            </div>
+            <button class="btn-warning" id="wrong-exam-btn" onclick="enterWrongExam()" style="display:none; margin-bottom:10px;">错题再练</button>
+            <button class="btn-success" onclick="backToInfo()">重新考试</button>
+        </div>
+    </div>
+
+    <!-- 错题再练页面 -->
+    <div class="container" id="wrong-exam-page">
+        <div class="timer">剩余时间：<span id="wrong-countdown">40:00</span></div>
+        <div class="card" id="wrong-questions">
+            <!-- 错题会动态加载到这里 -->
+            <button class="btn-success" onclick="submitWrongExam()" style="margin-top:20px;">交卷</button>
+        </div>
+    </div>
+
+    <script>
+        // 正确答案配置
+        const correctAnswers = {
+            q1: "C",    // 脚手架宽度（按你备注的“按实际”，这里暂填C，你可自行修改）
+            q2: "A",    // 电焊二次线长度
+            q3: "B",    // 扣件扭紧力矩
+            q4: "A",    // 挖孔桩防护
+            q5: "B",    // 喷枪检查
+            q6: "C",    // 拆除作业（按你备注，你可修改）
+            q7: "√",    // 作业环境检查
+            q8: "×",    // 过期防护用品
+            q9: "√",    // 临时拆除防护设施
+            q10: "×",   // 班前班中班后检查
+            q11: "√",   // 安全隐患处理
+            q12: "×",   // 外墙边缘作业
+            q13: "√",   // 工具检查保养
+            q14: "×",   // 多人搬运
+            q15: "√",   // 工完场清
+            q16: "√",   // 新工人教育
+            q17: "按岗位实际填写",  // 简答1（仅作为评分参考，实际按内容判断）
+            q18: "作业任务、安全风险、防护措施、注意事项、应急处置等" // 简答2
+        };
+
+        // 存储用户信息和错题
+        let userInfo = {};
+        let wrongQuestions = [];
+        let countdownTimer = null;
+        let wrongCountdownTimer = null;
+
+        // 绑定工人信息（模拟数据库查询，实际可对接后端接口）
+        function bindWorkerInfo() {
+            const name = document.getElementById("worker-name").value.trim();
+            if (!name) {
+                alert("请先输入工人姓名！");
+                return;
+            }
+            // 模拟数据库查询成功（实际项目中替换为接口请求）
+            alert(`已绑定${name}的基础信息！`);
+            // 可在这里补充：从数据库获取年龄/住址等信息并填充
+        }
+
+        // 进入考试页面
+        function enterExam() {
+            // 验证必填信息
+            const name = document.getElementById("worker-name").value.trim();
+            const team = document.getElementById("worker-team").value.trim();
+            const job = document.getElementById("worker-job").value.trim();
+            const entryTime = document.getElementById("entry-time").value;
+
+            if (!name || !team || !job || !entryTime) {
+                alert("请填写完整的工人信息！");
+                return;
+            }
+
+            // 存储用户信息
+            userInfo = { name, team, job, entryTime };
+
+            // 显示考试页面，隐藏信息页面
+            document.getElementById("info-page").style.display = "none";
+            document.getElementById("exam-page").style.display = "block";
+
+            // 启动40分钟倒计时
+            startCountdown(2400, "countdown", () => {
+                alert("考试时间已到，自动交卷！");
+                submitExam();
+            });
+        }
+
+        // 倒计时函数
+        function startCountdown(seconds, elementId, callback) {
+            // 清除之前的定时器
+            if (countdownTimer) clearInterval(countdownTimer);
+            if (wrongCountdownTimer) clearInterval(wrongCountdownTimer);
+
+            let totalSeconds = seconds;
+            const timerElement = document.getElementById(elementId);
+
+            function updateTimer() {
+                const minutes = Math.floor(totalSeconds / 60);
+                const secs = totalSeconds % 60;
+                timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                
+                if (totalSeconds <= 0) {
+                    clearInterval(countdownTimer || wrongCountdownTimer);
+                    if (callback) callback();
+                } else {
+                    totalSeconds--;
+                }
+            }
+
+            updateTimer();
+            if (elementId === "countdown") {
+                countdownTimer = setInterval(updateTimer, 1000);
+            } else {
+                wrongCountdownTimer = setInterval(updateTimer, 1000);
+            }
+        }
+
+        // 提交考试
+        function submitExam() {
+            // 清除倒计时
+            clearInterval(countdownTimer);
+
+            // 计算得分
+            let score = 0;
+            wrongQuestions = [];
+
+            // 单选题评分（每题5分）
+            for (let i = 1; i <= 6; i++) {
+                const qName = `q${i}`;
+                const selected = document.querySelector(`input[name="${qName}"]:checked`);
+                const userAnswer = selected ? selected.value : "";
+                const correct = correctAnswers[qName];
+
+                if (userAnswer === correct) {
+                    score += 5;
+                } else {
+                    wrongQuestions.push({
+                        type: "单选",
+                        id: qName,
+                        title: document.querySelector(`input[name="${qName}"]`).parentNode.parentNode.querySelector(".question-title").textContent,
+                        userAnswer,
+                        correctAnswer: correct
+                    });
+                }
+            }
+
+            // 判断题评分（每题4分）
+            for (let i = 7; i <= 16; i++) {
+                const qName = `q${i}`;
+                const selected = document.querySelector(`input[name="${qName}"]:checked`);
+                const userAnswer = selected ? selected.value : "";
+                const correct = correctAnswers[qName];
+
+                if (userAnswer === correct) {
+                    score += 4;
+                } else {
+                    wrongQuestions.push({
+                        type: "判断",
+                        id: qName,
+                        title: document.querySelector(`input[name="${qName}"]`).parentNode.parentNode.querySelector(".question-title").textContent,
+                        userAnswer,
+                        correctAnswer: correct
+                    });
+                }
+            }
+
+            // 简答题评分（每题15分，简易判断：非空即得分，实际可优化）
+            const q17Answer = document.getElementById("q17").value.trim();
+            const q18Answer = document.getElementById("q18").value.trim();
+            
+            if (q17Answer) score += 15;
+            else {
+                wrongQuestions.push({
+                    type: "简答",
+                    id: "q17",
+                    title: document.getElementById("q17").parentNode.querySelector(".question-title").textContent,
+                    userAnswer: q17Answer,
+                    correctAnswer: correctAnswers.q17
+                });
+            }
+
+            if (q18Answer) score += 15;
+            else {
+                wrongQuestions.push({
+                    type: "简答",
+                    id: "q18",
+                    title: document.getElementById("q18").parentNode.querySelector(".question-title").textContent,
+                    userAnswer: q18Answer,
+                    correctAnswer: correctAnswers.q18
+                });
+            }
+
+            // 显示结果页面
+            document.getElementById("exam-page").style.display = "none";
+            document.getElementById("result-page").style.display = "block";
+
+            // 填充结果信息
+            document.getElementById("result-name").textContent = userInfo.name;
+            document.getElementById("result-team").textContent = userInfo.team;
+            document.getElementById("result-job").textContent = userInfo.job;
+            document.getElementById("final-score").textContent = score;
+
+            // 判断及格状态
+            const passStatus = document.getElementById("pass-status");
+            if (score >= 80) {
+                passStatus.textContent = "及格";
+                passStatus.className = "pass-status pass";
+            } else {
+                passStatus.textContent = "不及格";
+                passStatus.className = "pass-status fail";
+                // 显示错题再练按钮
+                document.getElementById("wrong-exam-btn").style.display = "block";
+            }
+        }
+
+        // 进入错题再练
+        function enterWrongExam() {
+            if (wrongQuestions.length === 0) {
+                alert("暂无错题！");
+                return;
+            }
+
+            // 显示错题页面，隐藏结果页面
+            document.getElementById("result-page").style.display = "none";
+            document.getElementById("wrong-exam-page").style.display = "block";
+
+            // 加载错题
+            const wrongContainer = document.getElementById("wrong-questions");
+            wrongContainer.innerHTML = "";
+
+            wrongQuestions.forEach((q, index) => {
+                const qHtml = document.createElement("div");
+                qHtml.className = "question";
+                qHtml.dataset.id = q.id;
+
+                // 题目标题
+                qHtml.innerHTML = `<div class="question-title">${index+1}. ${q.title}</div>`;
+
+                // 不同题型的选项/输入框
+                if (q.type === "单选") {
+                    qHtml.innerHTML += `
+                        <div class="option">
+                            <input type="radio" name="${q.id}_wrong" value="A" id="${q.id}_wrong_a">
+                            <label for="${q.id}_wrong_a">A</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="${q.id}_wrong" value="B" id="${q.id}_wrong_b">
+                            <label for="${q.id}_wrong_b">B</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="${q.id}_wrong" value="C" id="${q.id}_wrong_c">
+                            <label for="${q.id}_wrong_c">C</label>
+                        </div>
+                        <div style="margin-top:8px; font-size:12px; color:#999;">正确答案：${q.correctAnswer}</div>
+                    `;
+                } else if (q.type === "判断") {
+                    qHtml.innerHTML += `
+                        <div class="option">
+                            <input type="radio" name="${q.id}_wrong" value="√" id="${q.id}_wrong_y">
+                            <label for="${q.id}_wrong_y">√</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="${q.id}_wrong" value="×" id="${q.id}_wrong_n">
+                            <label for="${q.id}_wrong_n">×</label>
+                        </div>
+                        <div style="margin-top:8px; font-size:12px; color:#999;">正确答案：${q.correctAnswer}</div>
+                    `;
+                } else if (q.type === "简答") {
+                    qHtml.innerHTML += `
+                        <textarea class="textarea" id="${q.id}_wrong" placeholder="请重新输入答案"></textarea>
+                        <div style="margin-top:8px; font-size:12px; color:#999;">参考答案：${q.correctAnswer}</div>
+                    `;
+                }
+
+                wrongContainer.appendChild(qHtml);
+            });
+
+            // 添加交卷按钮
+            const submitBtn = document.createElement("button");
+            submitBtn.className = "btn-success";
+            submitBtn.textContent = "交卷";
+            submitBtn.onclick = submitWrongExam;
+            wrongContainer.appendChild(submitBtn);
+
+            // 启动倒计时
+            startCountdown(2400, "wrong-countdown", () => {
+                alert("练习时间已到，自动交卷！");
+                submitWrongExam();
+            });
+        }
+
+        // 提交错题练习
+        function submitWrongExam() {
+            clearInterval(wrongCountdownTimer);
+            alert("错题练习提交成功！建议再次复习正确答案。");
+            // 返回结果页面
+            document.getElementById("wrong-exam-page").style.display = "none";
+            document.getElementById("result-page").style.display = "block";
+        }
+
+        // 返回信息填写页面
+        function backToInfo() {
+            // 重置表单
+            document.getElementById("worker-name").value = "";
+            document.getElementById("worker-team").value = "";
+            document.getElementById("worker-job").value = "";
+            document.getElementById("entry-time").value = "";
+            
+            // 重置考试选项
+            document.querySelectorAll("input[type='radio']:checked").forEach(radio => radio.checked = false);
+            document.getElementById("q17").value = "";
+            document.getElementById("q18").value = "";
+
+            // 显示信息页面，隐藏其他页面
+            document.getElementById("result-page").style.display = "none";
+            document.getElementById("wrong-exam-page").style.display = "none";
+            document.getElementById("info-page").style.display = "block";
+        }
+    </script>
+</body>
+</html>
